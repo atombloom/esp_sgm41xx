@@ -290,11 +290,12 @@ esp_err_t sgm41xx_i2c_master_init(const int scl_io, const int sda_io);
  * @brief 初始化SGM41562芯片
  * @param chrg_voltage 充电截止电压 (mV)，当电池电压达到此值时停止充电
  * @param chrg_current 充电电流 (mA)
+ * @param discharge_current 放电电流限制 (mA)
  * @param ntc_enable   使能NTC温度检测
                        note: 需要禁用NTC,未接入该电阻,改用主控检测
  * @return ESP_OK成功，其他失败
  */
-esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, bool ntc_enable);
+esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, uint16_t discharge_current, bool ntc_enable);
 
 /**
  * @brief 设置充电截止电压（电池电压调节值，CV模式）

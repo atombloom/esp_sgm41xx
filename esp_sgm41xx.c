@@ -184,16 +184,17 @@ esp_err_t sgm41562_update_reg_bits(uint8_t reg_addr, uint8_t mask, uint8_t value
           
  * @param chrg_voltage 充电截止电压 (mV)，当电池电压达到此值时停止充电
  * @param chrg_current 充电电流 (mA)
+ * @param discharge_current 放电电流限制 (mA)
  * @param ntc_enable   使能NTC温度检测
                        note: 需要禁用NTC,未接入该电阻,改用主控检测
  * @return ESP_OK成功，其他失败
  */
-esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, bool ntc_enable) {
+esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, uint16_t discharge_current, bool ntc_enable) {
     esp_err_t ret;
     uint8_t device_id;
     
-    ESP_LOGI(TAG, "初始化SGM41562，充电截止电压: %dmV，充电电流: %dmA", 
-              chrg_voltage, chrg_current);
+    ESP_LOGI(TAG, "初始化SGM41562，充电截止电压: %dmV，充电电流: %dmA，放电电流限制: %dmA",
+              chrg_voltage, chrg_current, discharge_current);
     
     // 读取设备ID验证通信
     ret = sgm41562_read_device_id(&device_id);
@@ -206,12 +207,11 @@ esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, bool ntc_e
     // 设置默认参数
     sgm41562_dev.init_data.ichg = chrg_current;
     sgm41562_dev.init_data.vreg = chrg_voltage;
-    const int ilim = 500; // 500mA输入限制
-    sgm41562_dev.init_data.ilim = ilim;      
+    const int input_current_limit_ma = 500; // 500mA输入限制
+    sgm41562_dev.init_data.ilim = input_current_limit_ma;
     sgm41562_dev.init_data.iterm = 31;      // 默认31mA终止电流
     sgm41562_dev.init_data.iprechg = 128;    // 默认128mA预充电电流
-    const int dischg = 1500;   // 默认1.5A放电电流
-    sgm41562_dev.init_data.dischg = dischg;   // 默认1A放电电流
+    sgm41562_dev.init_data.dischg = discharge_current; // 使用初始化入参设置放电电流
     sgm41562_dev.init_data.vlim = 3000;      // 默认3V最小系统电压
     sgm41562_dev.init_data.max_ichg = 2000;  // 最大2A充电电流
     sgm41562_dev.init_data.max_vreg = 4500;  // 最大4.5V调节电压
@@ -229,11 +229,11 @@ esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, bool ntc_e
     ret = sgm41562_set_chrg_ipre_mA(128);
     if (ret != ESP_OK) return ret;
     
-    // 设置放电电流限制为默认值1A
-    ret = sgm41562_set_discharge_current_mA(dischg);
+    // 设置放电电流限制为初始化传入值
+    ret = sgm41562_set_discharge_current_mA(discharge_current);
     if (ret != ESP_OK) return ret;
     
-    ret = sgm41562_set_iindpm_mA(ilim);
+    ret = sgm41562_set_iindpm_mA(input_current_limit_ma);
     if (ret != ESP_OK) return ret;
     
     ret = sgm41562_set_vindpm_mV(4600);

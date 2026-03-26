@@ -5,4 +5,7 @@ idf_component_register(
         "include"
     EMBED_TXTFILES
     REQUIRES
+        driver
+        esp_driver_gpio
+        esp_driver_i2c
 )

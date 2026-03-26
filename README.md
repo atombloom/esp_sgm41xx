@@ -71,8 +71,8 @@ if (ret != ESP_OK) {
 ### 2. 初始化 SGM41562 芯片
 
 ```c
-// 初始化芯片，设置充电电压4.2V，充电电流320mA，禁用NTC检测
-esp_err_t ret = sgm41562_init(4200, 320, false);
+// 初始化芯片，设置充电电压4.2V，充电电流320mA，放电电流1.5A，禁用NTC检测
+esp_err_t ret = sgm41562_init(4200, 320, 1500, false);
 if (ret != ESP_OK) {
     ESP_LOGE(TAG, "SGM41562初始化失败: %s", esp_err_to_name(ret));
     return;
