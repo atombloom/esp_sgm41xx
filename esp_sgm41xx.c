@@ -648,6 +648,36 @@ enum sgm41562_chg_stat sgm41562_read_chrg_stat(void) {
 }
 
 /**
+ * @brief 读取充电状态
+ * @return 充电状态字符串
+ */
+const char* sgm41562_read_chrg_stat_str(void) {
+    uint8_t reg_val;
+    char* chg_stat_str = NULL;
+    if (sgm41562_read_reg(SGM41562_CHRG_REG_8, &reg_val) == ESP_OK) {
+        uint8_t stat_bits = (reg_val & SGM41562_CHG_STAT_MASK) >> 3;
+        switch (stat_bits) {
+            case 0:
+                chg_stat_str = SGM41562_CHG_STAT_STR_NOT_CHRG;
+                break;
+            case 1:
+                chg_stat_str = SGM41562_CHG_STAT_STR_PRECHRG;
+                break;
+            case 2:
+                chg_stat_str = SGM41562_CHG_STAT_STR_FAST_CHRG;
+                break;
+            case 3:
+                chg_stat_str = SGM41562_CHG_STAT_STR_TERM_CHRG;
+                break;
+            default:
+                chg_stat_str = SGM41562_CHG_STAT_STR_NOT_CHRG;
+                break;
+        }
+    }
+    return chg_stat_str;
+}
+
+/**
  * @brief 读取电源良好状态
  * @return true电源良好，false电源异常
  */

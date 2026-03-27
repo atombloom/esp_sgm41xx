@@ -169,6 +169,11 @@ enum sgm41xx_chip_ver {
 // REG0B - 设备ID
 #define SGM41562_DEV_ID_MASK       GENMASK(7, 0)
 
+#define SGM41562_CHG_STAT_STR_NOT_CHRG  "NOT_CHRG"    // 未充电
+#define SGM41562_CHG_STAT_STR_PRECHRG   "PRECHRG"    // 预充电
+#define SGM41562_CHG_STAT_STR_FAST_CHRG "FAST_CHRG"    // 快速充电
+#define SGM41562_CHG_STAT_STR_TERM_CHRG "TERM_CHRG"    // 终止充电
+
 // 充电状态枚举
 enum sgm41562_chg_stat {
     SGM41562_CHG_STAT_NOT_CHRG = 0,    // 未充电
@@ -434,6 +439,12 @@ esp_err_t sgm41562_set_int_enable(uint8_t int_type, bool enable);
  * @return 充电状态枚举值
  */
 enum sgm41562_chg_stat sgm41562_read_chrg_stat(void);
+
+/**
+ * @brief 读取充电状态
+ * @return 充电状态字符串
+ */
+const char* sgm41562_read_chrg_stat_str(void);
 
 /**
  * @brief 读取电源良好状态
