@@ -91,8 +91,7 @@ sgm41562_set_chrg_ichg_mA(320);
 // 设置终止电流为31mA
 sgm41562_set_chrg_iterm_mA(31);
 
-// 设置预充电电流为128mA
-sgm41562_set_chrg_ipre_mA(128);
+// SGM41562 automatically controls the precharge current.
 
 // 设置输入电流限制为500mA
 sgm41562_set_iindpm_mA(500);
@@ -331,3 +330,10 @@ if (ret == ESP_OK) {
 ## 示例代码
 
 完整使用示例请参考 `components/esp_sgm41xx/examples/example_usage.c`。
+
+## 更新
+
+### 1.0.0
+* 修复充电参数设置bug. 
+
+

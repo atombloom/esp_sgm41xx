@@ -210,7 +210,6 @@ esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, uint16_t d
     const int input_current_limit_ma = 500; // 500mA输入限制
     sgm41562_dev.init_data.ilim = input_current_limit_ma;
     sgm41562_dev.init_data.iterm = 31;      // 默认31mA终止电流
-    sgm41562_dev.init_data.iprechg = 128;    // 默认128mA预充电电流
     sgm41562_dev.init_data.dischg = discharge_current; // 使用初始化入参设置放电电流
     sgm41562_dev.init_data.vlim = 3000;      // 默认3V最小系统电压
     sgm41562_dev.init_data.max_ichg = 2000;  // 最大2A充电电流
@@ -225,10 +224,7 @@ esp_err_t sgm41562_init(uint16_t chrg_voltage, uint16_t chrg_current, uint16_t d
     
     ret = sgm41562_set_chrg_iterm_mA(31);
     if (ret != ESP_OK) return ret;
-    
-    ret = sgm41562_set_chrg_ipre_mA(128);
-    if (ret != ESP_OK) return ret;
-    
+
     // 设置放电电流限制为初始化传入值
     ret = sgm41562_set_discharge_current_mA(discharge_current);
     if (ret != ESP_OK) return ret;
@@ -374,22 +370,13 @@ esp_err_t sgm41562_set_chrg_iterm_mA(uint8_t current) {
 
 /**
  * @brief 设置预充电电流
- * @param current 电流值 (mA)
- * @return ESP_OK成功，其他失败
+ * @param current 电流值 (mA)，SGM41562 不支持独立设置
+ * @return ESP_ERR_NOT_SUPPORTED
  */
 esp_err_t sgm41562_set_chrg_ipre_mA(uint16_t current) {
-    if (current < 8 || current > 456) {
-        ESP_LOGE(TAG, "预充电电流超出范围: %dmA (8-456mA)", current);
-        return ESP_ERR_INVALID_ARG;
-    }
-    
-    // 转换为寄存器值 (电流-8)/8
-    uint8_t reg_val = (current - 8) / 8;
-    
-    ESP_LOGI(TAG, "设置预充电电流: %dmA -> 0x%02X", current, reg_val);
-    return sgm41562_update_reg_bits(SGM41562_CHRG_REG_2, 
-                                   SGM41562_FAST_ICC_MASK, 
-                                   reg_val);
+    (void)current;
+    ESP_LOGW(TAG, "SGM41562 does not support configuring precharge current separately");
+    return ESP_ERR_NOT_SUPPORTED;
 }
 
 /**

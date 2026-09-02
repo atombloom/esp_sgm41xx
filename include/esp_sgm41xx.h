@@ -239,7 +239,7 @@ struct sgm41562_init_data {
     uint32_t ilim;      // 输入电流限制 (mA)
     uint32_t vreg;      // 调节电压 (mV)
     uint32_t iterm;     // 终止电流 (mA)
-    uint32_t iprechg;   // 预充电电流 (mA)
+    uint32_t iprechg;   // 预充电电流由芯片自动控制
     uint32_t dischg;    // 放电电流限制 (mA)
     uint32_t vlim;      // 最小系统电压限制 (mV)
     uint32_t max_ichg;  // 最大充电电流 (mA)
@@ -330,8 +330,8 @@ esp_err_t sgm41562_set_chrg_iterm_mA(uint8_t current);
 
 /**
  * @brief 设置预充电电流
- * @param current 电流值 (mA)
- * @return ESP_OK成功，其他失败
+ * @param current 电流值 (mA)，SGM41562 不支持独立设置
+ * @return ESP_ERR_NOT_SUPPORTED
  */
 esp_err_t sgm41562_set_chrg_ipre_mA(uint16_t current);
 
